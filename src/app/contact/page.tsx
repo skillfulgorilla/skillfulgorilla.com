@@ -1,11 +1,11 @@
 import { type Metadata } from 'next'
-import Link from 'next/link'
 
 import { Border } from '@/components/Border'
 import { Container } from '@/components/Container'
 import { FadeIn } from '@/components/FadeIn'
 import { PageIntro } from '@/components/PageIntro'
 import { RootLayout } from '@/components/RootLayout'
+import { ContactForm } from './ContactForm'
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -24,25 +24,10 @@ export default function Contact() {
       </PageIntro>
 
       <Container className="mt-24 sm:mt-32 lg:mt-40">
-        <FadeIn>
-          <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-semibold text-neutral-950">
-              Get in touch
-            </h2>
-            <p className="mt-4 text-base text-neutral-600">
-              The best way to reach us is by email. We read everything and
-              respond to anything that looks interesting.
-            </p>
+        <div className="max-w-2xl">
+          <ContactForm />
 
-            <div className="mt-10">
-              <Link
-                href="mailto:hello@skillfulgorilla.com"
-                className="inline-flex items-center rounded-full bg-[#6366F1] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#4f46e5]"
-              >
-                hello@skillfulgorilla.com
-              </Link>
-            </div>
-
+          <FadeIn>
             <Border className="mt-16 pt-16">
               <h2 className="font-display text-base font-semibold text-neutral-950">
                 What makes a good fit?
@@ -67,12 +52,10 @@ export default function Contact() {
               <h2 className="font-display text-base font-semibold text-neutral-950">
                 Based in
               </h2>
-              <p className="mt-6 text-base text-neutral-600">
-                Northern Ireland
-              </p>
+              <p className="mt-6 text-base text-neutral-600">Northern Ireland</p>
             </Border>
-          </div>
-        </FadeIn>
+          </FadeIn>
+        </div>
       </Container>
     </RootLayout>
   )
