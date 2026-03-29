@@ -80,6 +80,17 @@ export function ContactForm() {
         <h2 className="font-display text-base font-semibold text-neutral-950">
           Get in touch
         </h2>
+        {/* Honeypot field - hidden from humans, bots will fill it */}
+        <div className="absolute -left-[9999px]" aria-hidden="true">
+          <input
+            type="text"
+            name="website"
+            id="website"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
+
         <div className="isolate mt-6 -space-y-px rounded-2xl bg-white/50">
           <TextInput label="Name" name="name" id="name" autoComplete="name" />
           <TextInput

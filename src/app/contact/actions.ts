@@ -7,6 +7,13 @@ const client = new MailJunky({
 })
 
 export async function sendContactEmail(formData: FormData) {
+  // Honeypot check - if filled, silently reject (likely a bot)
+  const honeypot = formData.get('website') as string
+  if (honeypot) {
+    // Return success to not tip off bots, but don't actually send
+    return { success: true }
+  }
+
   const name = formData.get('name') as string
   const email = formData.get('email') as string
   const company = formData.get('company') as string
