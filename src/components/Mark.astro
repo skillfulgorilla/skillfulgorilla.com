@@ -1,0 +1,32 @@
+---
+// The gorilla symbol: one half drawn, mirrored for the other side.
+interface Props {
+  class?: string;
+  label?: string;
+  // Draw the construction outline instead of the solid mark.
+  outline?: boolean;
+}
+
+const { class: className, label, outline = false } = Astro.props;
+const half =
+  'M100 0C65 0 42 35 15 80Q-4 112 14 126C-9 149 -1 179 23 201L52 226Q64 236 82 236H100V213H82C50 213 27 171 58 136Q57 129 61 122C15 116 22 58 62 60C76 60 84 71 100 71Z M40 92C50 74 76 96 100 96V120Q88 104 70 112L79 101L75 100Q59 116 54 95Z M94 138C95 121 73 118 71 132Q70 144 94 138Z M100 166Q80 166 60 171Q54 173 58 177Q76 180 100 180Z';
+---
+
+<svg
+  viewBox="0 0 200 236"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <!-- The hairline stroke closes the anti-aliasing seam where the two halves meet. -->
+  <g
+    fill={outline ? 'none' : 'currentColor'}
+    fill-rule="evenodd"
+    stroke="currentColor"
+    stroke-width={outline ? 1 : 0.6}
+  >
+    <path d={half} />
+    <path d={half} transform="translate(200 0) scale(-1 1)" />
+  </g>
+</svg>

@@ -1,0 +1,93 @@
+---
+// Looping "agent build" that clears each quality gate before shipping.
+---
+
+<div
+  class="overflow-hidden rounded-2xl border border-chalk/10 bg-[#0b0b0a] font-mono text-[13px] leading-6 shadow-[0_30px_80px_-20px_rgba(255,73,23,0.25)]"
+>
+  <div class="flex items-center justify-between border-b border-chalk/10 px-4 py-3 text-xs text-chalk/40">
+    <span class="flex gap-1.5">
+      <i class="size-2.5 rounded-full bg-chalk/15"></i>
+      <i class="size-2.5 rounded-full bg-chalk/15"></i>
+      <i class="size-2.5 rounded-full bg-chalk/15"></i>
+    </span>
+    <span>sg — build</span>
+    <span data-status class="flex items-center gap-1.5">
+      <i class="size-1.5 animate-pulse rounded-full bg-fire"></i> live
+    </span>
+  </div>
+  <ol data-log class="min-h-[19rem] space-y-0.5 p-5 text-chalk/80" aria-live="off"></ol>
+</div>
+
+<script>
+  type Line = { text: string; meta?: string; kind?: 'cmd' | 'ok' | 'gate' | 'ship' };
+
+  const jobs: { task: string; files: number; tests: number }[] = [
+    { task: 'add Stripe checkout to storefront', files: 23, tests: 214 },
+    { task: 'migrate auth to passkeys', files: 41, tests: 388 },
+    { task: 'build CMS image pipeline', files: 17, tests: 162 },
+  ];
+
+  const script = (j: (typeof jobs)[number]): Line[] => [
+    { kind: 'cmd', text: `sg build "${j.task}"` },
+    { kind: 'ok', text: 'plan drafted', meta: 'agent' },
+    { kind: 'ok', text: `${j.files} files written`, meta: 'agent' },
+    { kind: 'gate', text: `tests     ${j.tests}/${j.tests} passing` },
+    { kind: 'gate', text: 'lint      0 errors' },
+    { kind: 'gate', text: 'security  0 warnings' },
+    { kind: 'gate', text: 'review    approved', meta: 'engineer' },
+    { kind: 'ship', text: 'shipped to production' },
+  ];
+
+  const log = document.querySelector<HTMLOListElement>('[data-log]')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+
+  const render = (l: Line) => {
+    const li = document.createElement('li');
+    li.className = 'flex justify-between gap-4 animate-[up_.25s_ease-out_both]';
+    const left = document.createElement('span');
+    if (l.kind === 'cmd') {
+      left.innerHTML = '<span class="text-fire">›</span> ';
+      left.className = 'text-chalk';
+    } else if (l.kind === 'ship') {
+      left.innerHTML = '<span class="text-fire">●</span> ';
+      left.className = 'font-bold text-chalk';
+    } else {
+      left.innerHTML = `<span class="${l.kind === 'gate' ? 'text-fire' : 'text-chalk/40'}">✓</span> `;
+    }
+    left.append(l.text);
+    li.append(left);
+    if (l.meta) {
+      const m = document.createElement('span');
+      m.className = 'text-chalk/35';
+      m.textContent = l.meta;
+      li.append(m);
+    }
+    log.append(li);
+  };
+
+  const typeCmd = async (l: Line) => {
+    render({ ...l, text: '' });
+    const target = log.lastElementChild!.firstElementChild!;
+    for (const ch of l.text) {
+      target.append(ch);
+      await wait(28);
+    }
+  };
+
+  (async () => {
+    for (let i = 0; ; i = (i + 1) % jobs.length) {
+      log.replaceChildren();
+      for (const l of script(jobs[i])) {
+        if (l.kind === 'cmd') await typeCmd(l);
+        else {
+          await wait(l.kind === 'gate' ? 380 : 650);
+          render(l);
+        }
+      }
+      if (reduce) break;
+      await wait(3200);
+    }
+  })();
+</script>

@@ -1,0 +1,22 @@
+---
+import Mark from './Mark.astro';
+import { url } from '../lib/url';
+
+const email = 'info@skillfulgorilla.com';
+---
+
+<header class="mx-auto flex h-20 max-w-6xl items-center justify-between px-5 sm:px-8">
+  <a href={url('/')} class="flex items-center gap-2.5 text-lg font-extrabold tracking-[-0.055em]">
+    <Mark class="w-6 text-fire" />
+    SkillfulGorilla
+  </a>
+  <nav class="flex items-center gap-5">
+    <a href={url('/about/')} class="text-sm font-bold text-chalk/70 transition hover:text-fire">About</a>
+    <a
+      href={`mailto:${email}`}
+      class="rounded-full border border-chalk/25 px-4 py-2 text-sm font-bold transition hover:border-fire hover:bg-fire hover:text-ink"
+    >
+      Start a project
+    </a>
+  </nav>
+</header>

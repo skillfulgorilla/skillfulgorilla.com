@@ -1,0 +1,296 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/url';
+import Icon from '../components/Icon.astro';
+import ClientMap from '../components/ClientMap.astro';
+import HeroCard from '../components/HeroCard.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+
+const promises = [
+  { title: 'Every change tested', icon: 'check', body: 'Automated tests run on every change. If one fails, it doesn’t ship.' },
+  { title: 'Security checked', icon: 'shield', body: 'Each release is scanned for vulnerabilities before it goes anywhere near your users.' },
+  { title: 'Signed off by a person', icon: 'pen', body: 'We review and approve every line ourselves, and answer for it.' },
+];
+
+const stages = [
+  {
+    word: 'Innovate',
+    body: 'We work out what’s worth building with you, then use AI to prototype the options in days, not weeks.',
+  },
+  {
+    word: 'Build',
+    body: 'AI agents do the heavy lifting on code and tests. We set the direction and review everything.',
+  },
+  {
+    word: 'Ship',
+    body: 'Nothing goes live until it clears every check. Then we watch how it’s used, and what we learn starts the next round.',
+  },
+];
+
+const services = ['Web development', 'Application development', 'E-commerce', 'Content management'];
+
+const clients = [
+  { name: 'Odyssey Search Partners', place: 'New York', zoom: 2.6, lat: 40.71, lng: -74.01, url: 'https://www.odysseysearchpartners.com/', icon: { src: url('/clients/odyssey.png') } },
+  { name: 'Playhuman', place: 'London', zoom: 4.2, lat: 51.51, lng: -0.13, url: 'https://www.playhuman.com/', icon: { src: url('/clients/playhuman.svg') } },
+  { name: 'Search for a Property', place: 'Belfast', zoom: 4.2, lat: 54.6, lng: -5.93, url: 'https://searchforaproperty.com/', icon: { letter: 'S' } },
+  { name: 'Emphasis', place: 'Brighton', zoom: 4.2, lat: 50.82, lng: -0.14, url: 'https://www.emphasis.co.uk/', icon: { src: url('/clients/emphasis.png'), pad: true }, below: true },
+];
+
+const work = [
+  {
+    client: 'Playhuman',
+    place: 'London',
+    url: 'https://www.playhuman.com/',
+    icon: url('/clients/playhuman.svg'),
+    problem: 'A start-up in its formative phase, needing a foundation that would scale, integrate cleanly and stay secure.',
+    built: 'Mapped the technology landscape and user journeys, then designed a scalable architecture and secure integrations with their existing systems.',
+    outcome: 'A technical direction the team could build on with confidence, ready for heavy load.',
+    tags: ['Consultancy', 'Architecture', 'Integrations'],
+  },
+  {
+    client: 'Search for a Property',
+    place: 'Belfast',
+    url: 'https://searchforaproperty.com/',
+    letter: 'S',
+    problem: 'Property listings go stale fast, and buyers miss the homes they’d actually want.',
+    built: 'A Next.js front end on a Rails back end, a custom CMS pulling listings from several APIs, and machine learning that tunes results to each buyer.',
+    outcome: 'Listings that stay current and get sharper with every search.',
+    tags: ['Web app', 'CMS', 'APIs', 'AI'],
+  },
+];
+
+const steps = [
+  { title: 'We talk', body: 'You tell us how the business runs and what’s in the way. We listen before we suggest anything.' },
+  { title: 'You get a plan', body: 'A short roadmap with a clear budget. Prototypes first when there’s a question worth testing.' },
+  { title: 'You watch it build', body: 'Every change lands on a preview site you can click through, with regular updates from us.' },
+  { title: 'You say go', body: 'Nothing reaches production without your approval. After launch, we stay on to look after it.' },
+];
+---
+
+<Layout>
+  <Header />
+
+  <main>
+    <!-- Hero: the brand book's poster + mark tile -->
+    <section class="mx-auto max-w-6xl px-5 sm:px-8">
+      <HeroCard>
+        <div class="flex flex-col justify-between gap-12 bg-chalk p-7 text-ink sm:p-12">
+          <p class="text-sm font-bold">Software studio · Belfast</p>
+          <h1 class="animate-up text-7xl leading-[0.9] font-extrabold tracking-[-0.075em] sm:text-9xl">
+            Innovate.<br />Build.<br />Ship<span class="text-fire">.</span>
+          </h1>
+          <p class="max-w-sm animate-up text-lg leading-relaxed text-ink/70 [animation-delay:100ms]">
+            We build software for growing businesses. AI does the heavy lifting; we make every call.
+          </p>
+        </div>
+      </HeroCard>
+    </section>
+
+    <!-- Clients -->
+    <section class="mx-auto max-w-6xl px-5 pt-24 sm:px-8">
+      <h2 class="text-sm text-chalk/55">Trusted by teams in New York, London, Brighton and Belfast</h2>
+      <div class="mt-8">
+        <ClientMap clients={clients} />
+      </div>
+
+      <figure class="mt-20 max-w-4xl">
+        <blockquote class="text-2xl leading-snug font-bold tracking-[-0.04em] sm:text-4xl">
+          “SkillfulGorilla has been a revelation with Playhuman. Their unmatched depth of technical
+          knowledge, user journeys, integrations, security aspects and scalable heavy-load business
+          systems is simply incredible and has put our technology on a sure path to robustness and
+          scale, with confidence.”
+        </blockquote>
+        <figcaption class="mt-6 text-sm text-chalk/50">Playhuman · London</figcaption>
+      </figure>
+    </section>
+
+    <!-- Work -->
+    <section class="mx-auto max-w-6xl px-5 pt-28 sm:px-8">
+      <h2 class="text-4xl leading-[1.05] font-extrabold tracking-[-0.06em] sm:text-6xl">
+        Recent work<span class="text-fire">.</span>
+      </h2>
+      <div class="mt-12 border-b border-chalk/15">
+        {
+          work.map((w, i) => (
+            <article class="grid gap-8 border-t border-chalk/15 py-10 lg:grid-cols-[16rem_1fr] lg:gap-14">
+              <header class="flex items-start gap-4">
+                <span class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-chalk text-ink">
+                  {w.icon ? (
+                    <img src={w.icon} alt="" class="size-full object-cover" loading="lazy" />
+                  ) : (
+                    <span class="text-2xl font-extrabold">{w.letter}</span>
+                  )}
+                </span>
+                <div>
+                  <p class="font-mono text-xs text-chalk/40">0{i + 1}</p>
+                  <h3 class="mt-1 text-2xl leading-tight font-extrabold tracking-[-0.05em]">
+                    <a href={w.url} class="transition hover:text-fire">{w.client}</a>
+                  </h3>
+                  <p class="mt-1 text-sm text-chalk/50">{w.place}</p>
+                </div>
+              </header>
+              <dl class="grid gap-8 sm:grid-cols-3">
+                <div>
+                  <dt class="font-mono text-xs tracking-wide text-chalk/40 uppercase">The problem</dt>
+                  <dd class="mt-3 leading-relaxed text-chalk/70">{w.problem}</dd>
+                </div>
+                <div>
+                  <dt class="font-mono text-xs tracking-wide text-chalk/40 uppercase">What we built</dt>
+                  <dd class="mt-3 leading-relaxed text-chalk/70">{w.built}</dd>
+                </div>
+                <div>
+                  <dt class="font-mono text-xs tracking-wide text-fire uppercase">The outcome</dt>
+                  <dd class="mt-3 text-lg leading-snug font-bold tracking-[-0.03em]">{w.outcome}</dd>
+                  <dd class="mt-4 flex flex-wrap gap-2">
+                    {w.tags.map((t) => (
+                      <span class="rounded-full border border-chalk/20 px-2.5 py-0.5 text-xs text-chalk/55">{t}</span>
+                    ))}
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- How we work -->
+    <section class="mx-auto max-w-6xl px-5 py-28 sm:px-8">
+      <h2 class="max-w-3xl text-4xl leading-[1.05] font-extrabold tracking-[-0.06em] sm:text-6xl">
+        AI for speed<span class="text-fire">.</span> People for judgement<span class="text-fire">.</span>
+      </h2>
+      <ol class="mt-14 grid gap-10 lg:grid-cols-3 lg:gap-14">
+        {
+          stages.map((s, i) => (
+            <li class="relative border-t-2 border-fire pt-6">
+              {i < stages.length - 1 && (
+                <span
+                  class="absolute -top-[0.8rem] -right-[2.6rem] hidden text-xl text-fire lg:block"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
+              )}
+              <h3 class="text-3xl font-extrabold tracking-[-0.06em]">{s.word}</h3>
+              <p class="mt-3 max-w-sm leading-relaxed text-chalk/65">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <!-- The loop: what ships feeds the next round -->
+      <div class="relative mt-10 hidden h-14 lg:block" aria-hidden="true">
+        <!-- Path runs from under Ship, along the bottom, back up to Innovate. -->
+        <svg
+          viewBox="0 0 725 56"
+          preserveAspectRatio="none"
+          class="absolute inset-x-[calc(100%/6)] top-0 h-full w-[calc(100%*2/3)] overflow-visible"
+        >
+          <path
+            d="M725 0V36A20 20 0 0 1 705 56H20A20 20 0 0 1 0 36V4"
+            pathLength="100"
+            vector-effect="non-scaling-stroke"
+            class="fill-none stroke-fire/25 [stroke-width:2]"
+          />
+          <path
+            d="M725 0V36A20 20 0 0 1 705 56H20A20 20 0 0 1 0 36V4"
+            pathLength="100"
+            vector-effect="non-scaling-stroke"
+            class="animate-[loop_3.2s_linear_infinite] fill-none stroke-fire [stroke-dasharray:22_78] [stroke-linecap:round] [stroke-width:2]"
+          />
+        </svg>
+        <span
+          class="absolute -top-2.5 left-[calc(100%/6)] -translate-x-1/2 text-sm leading-none text-fire"
+          >▲</span
+        >
+        <span
+          class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 bg-ink px-4 text-sm font-bold text-fire"
+        >
+          Learn. Evolve<span class="text-chalk">.</span>
+        </span>
+      </div>
+      <p class="mt-8 text-sm font-bold text-fire lg:hidden">↺ Learn. Evolve.</p>
+      <p class="mt-14 flex flex-wrap gap-x-6 gap-y-2 text-sm text-chalk/50">
+        {services.map((s) => <span>{s}</span>)}
+      </p>
+    </section>
+
+    <!-- Promises -->
+    <section class="bg-chalk text-ink">
+      <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-24">
+        <h2 class="text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl">
+          Nothing ships until<span class="text-fire">…</span>
+        </h2>
+        <ul class="mt-12 grid gap-10 sm:grid-cols-3">
+          {
+            promises.map((p) => (
+              <li class="flex gap-4">
+                <Icon name={p.icon} class="size-7 shrink-0 text-fire" />
+                <div>
+                  <h3 class="text-xl font-extrabold tracking-[-0.04em]">{p.title}</h3>
+                  <p class="mt-2 leading-relaxed text-ink/70">{p.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Working with us -->
+    <section class="mx-auto max-w-6xl px-5 py-28 sm:px-8">
+      <h2 class="text-4xl leading-[1.05] font-extrabold tracking-[-0.06em] sm:text-6xl">
+        Working with us<span class="text-fire">.</span>
+      </h2>
+      <ol class="mt-14 grid gap-px overflow-hidden rounded-2xl bg-chalk/15 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          steps.map((s, i) => (
+            <li class="group bg-ink p-7 transition-colors hover:bg-fire hover:text-ink">
+              <span class="font-mono text-xs text-fire transition-colors group-hover:text-ink">0{i + 1}</span>
+              <h3 class="mt-10 text-2xl font-extrabold tracking-[-0.05em]">{s.title}</h3>
+              <p class="mt-3 leading-relaxed text-chalk/65 transition-colors group-hover:text-ink/75">{s.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- Who -->
+    <section class="mx-auto max-w-6xl px-5 pb-28 sm:px-8">
+      <a
+        href={url('/about/')}
+        class="group grid overflow-hidden rounded-2xl bg-chalk text-ink sm:grid-cols-[14rem_1fr] lg:grid-cols-[18rem_1fr]"
+      >
+        <div class="relative aspect-square bg-fire sm:aspect-auto">
+          <img
+            src={url('/stephen.jpg')}
+            alt="Stephen McCullough"
+            class="absolute inset-0 size-full object-cover grayscale mix-blend-multiply transition duration-500 group-hover:grayscale-0 group-hover:mix-blend-normal"
+            loading="lazy"
+          />
+        </div>
+        <div class="flex flex-col justify-between gap-8 p-7 sm:p-10">
+          <div>
+            <p class="text-sm font-bold">Who you’ll work with</p>
+            <h2 class="mt-5 text-4xl leading-[1.02] font-extrabold tracking-[-0.06em] sm:text-5xl">
+              The agents type.<br />Stephen decides<span class="text-fire">.</span>
+            </h2>
+            <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink/70">
+              Stephen McCullough, AI principal engineer and conference speaker, has been shipping
+              software in Belfast for over 25 years.
+            </p>
+          </div>
+          <span class="text-sm font-bold">
+            More about Stephen <span class="inline-block text-fire transition group-hover:translate-x-1">→</span>
+          </span>
+        </div>
+      </a>
+    </section>
+
+    <Contact />
+  </main>
+
+  <Footer />
+</Layout>

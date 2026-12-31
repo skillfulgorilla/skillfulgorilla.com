@@ -1,0 +1,244 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { url } from '../lib/url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.astro';
+import PhotoFlip from '../components/PhotoFlip.astro';
+
+// Drawn from theonlystephen.com and swm.cc.
+const numbers = [
+  { value: '25+', label: 'years shipping software in Belfast' },
+  { value: '20×', label: 'faster deploys, from 3 hours to 9 minutes' },
+  { value: '0 → 1', label: 'built a Belfast engineering team from the first hire' },
+  { value: '3', label: 'Belfast developer meetups organised' },
+];
+
+// What he's done, not where: no employers or dates.
+const craft = [
+  {
+    word: 'Led',
+    items: [
+      { text: 'Built a Belfast engineering team from the first hire', icon: 'user-plus' },
+      { text: 'Directed engineering, from hiring to delivery', icon: 'compass' },
+      { text: 'Led product teams shipping integrations at scale', icon: 'plug' },
+    ],
+  },
+  {
+    word: 'Architected',
+    items: [
+      { text: 'Chief architect across several products, from proof of concept to production', icon: 'rocket' },
+      { text: 'Rebuilt CI/CD so deploys went from three hours to nine minutes', icon: 'zap' },
+      { text: 'Modernised legacy systems onto serverless and the cloud', icon: 'cloud' },
+    ],
+  },
+  {
+    word: 'Built',
+    items: [
+      { text: 'Secure messaging and encrypted communications', icon: 'lock' },
+      { text: 'Analytics and engagement platforms for global brands', icon: 'chart' },
+      { text: 'Compliance, education and real-time data products', icon: 'pulse' },
+    ],
+  },
+];
+
+const stack = ['Ruby', 'Python', 'Elixir', 'Erlang', 'TypeScript', 'AWS', 'GCP', 'Kubernetes'];
+
+const talks = [
+  {
+    title: 'Getting Shit Done in Two Worlds',
+    where: 'NIDC 2026 · ICC Belfast',
+    body: 'Coding agents in two worlds at once: a governed engineering team, and a one-person consultancy running on a laptop.',
+    url: 'https://swm.cc/talks/nidc-2026/',
+  },
+  {
+    title: 'Integrate with Stripe via MCP',
+    where: 'Stripe Belfast launch · 2026',
+    body: 'An agent bills a customer live through Stripe’s MCP server, then everything underneath it.',
+    url: 'https://swm.cc/notes/stripe-mcp-from-401-to-tools-call',
+  },
+];
+
+const earlierTalks = ['Life Outside Rails', 'Neo4J: a brief introduction', 'TMUX lightning talk', 'Giants are made by standing…'];
+
+const community = [
+  { name: 'Belfast Elixir', role: 'Founding organiser', icon: 'elixir' },
+  { name: 'Belfast Ruby', role: 'Organiser', icon: 'ruby' },
+  { name: 'pyBelfast', role: 'Organiser', icon: 'python' },
+];
+---
+
+<Layout
+  title="About Stephen McCullough — SkillfulGorilla"
+  description="Stephen McCullough leads SkillfulGorilla: an AI principal engineer and conference speaker who has been shipping software in Belfast for over 25 years."
+>
+  <Header />
+
+  <main>
+    <!-- Intro -->
+    <section class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="grid overflow-hidden rounded-2xl bg-chalk text-ink lg:grid-cols-[56%_44%]">
+        <div class="flex min-w-0 flex-col justify-between gap-12 p-7 sm:p-12">
+          <p class="font-mono text-xs text-ink/60">
+            AI principal engineer <span class="text-fire">/</span> Agentic systems <span class="text-fire">/</span> Belfast
+          </p>
+          <h1 class="animate-up text-[3.25rem] leading-[0.9] font-extrabold tracking-[-0.075em] sm:text-8xl">
+            Stephen<br />McCullough<span class="text-fire">.</span>
+          </h1>
+          <div class="max-w-md animate-up space-y-4 text-lg leading-relaxed text-ink/70 [animation-delay:100ms]">
+            <p>
+              Stephen leads SkillfulGorilla. He’s an AI principal engineer and conference speaker who
+              builds agentic systems for businesses where getting it wrong isn’t an option.
+            </p>
+            <p>
+              He has been shipping software in Belfast since 2000, and his focus is practical,
+              maintainable systems that solve real problems.
+            </p>
+          </div>
+        </div>
+        <PhotoFlip class="aspect-square lg:aspect-auto">
+          <img
+            src={url('/stephen.jpg')}
+            alt="Stephen McCullough"
+            class="absolute inset-0 size-full object-cover grayscale mix-blend-multiply"
+          />
+        </PhotoFlip>
+      </div>
+    </section>
+
+    <!-- Numbers -->
+    <section class="mx-auto max-w-6xl px-5 pt-20 sm:px-8">
+      <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-chalk/15 lg:grid-cols-4">
+        {
+          numbers.map((n) => (
+            <div class="flex flex-col-reverse justify-end gap-3 bg-ink p-6 sm:p-8">
+              <dt class="text-sm leading-snug text-chalk/55">{n.label}</dt>
+              <dd class="text-5xl font-extrabold tracking-[-0.06em] text-fire sm:text-6xl">{n.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <!-- How he works now -->
+    <section class="mx-auto max-w-6xl px-5 py-28 sm:px-8">
+      <div class="grid gap-12 lg:grid-cols-[2fr_3fr] lg:gap-20">
+        <h2 class="text-4xl leading-[1.05] font-extrabold tracking-[-0.06em] sm:text-6xl">
+          Agents do the work. He signs it off<span class="text-fire">.</span>
+        </h2>
+        <div class="space-y-5 text-lg leading-relaxed text-chalk/70">
+          <p>
+            Stephen brings coding agents into governed engineering teams, turning them from an
+            experiment into everyday practice. Guardrails, audit trails and sign-off are built into the
+            platform from the start, not bolted on at the end.
+          </p>
+          <p>
+            He works the same way on his own projects, from distributed systems down to small apps,
+            and that’s what shapes how SkillfulGorilla works with you: agents move fast, and a
+            person answers for every line.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Craft -->
+    <section class="bg-chalk text-ink">
+      <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <h2 class="max-w-3xl text-4xl leading-[1.05] font-extrabold tracking-[-0.06em] sm:text-5xl">
+          Twenty-five years of the hard parts<span class="text-fire">.</span>
+        </h2>
+        <div class="mt-14 grid gap-12 lg:grid-cols-3 lg:gap-14">
+          {
+            craft.map((c) => (
+              <div class="border-t-2 border-fire pt-6">
+                <h3 class="text-4xl font-extrabold tracking-[-0.06em]">
+                  {c.word}<span class="text-fire">.</span>
+                </h3>
+                <ul class="mt-6 space-y-4">
+                  {c.items.map((item) => (
+                    <li class="flex gap-3 leading-relaxed text-ink/70">
+                      <Icon name={item.icon} class="mt-0.5 size-5 shrink-0 text-fire" />
+                      {item.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <p class="mt-14 flex flex-wrap gap-2">
+          {stack.map((t) => <span class="rounded-full border border-ink/20 px-3 py-1 font-mono text-xs text-ink/60">{t}</span>)}
+        </p>
+      </div>
+    </section>
+
+    <!-- Speaking -->
+    <section class="mx-auto max-w-6xl px-5 py-28 sm:px-8">
+      <h2 class="text-4xl font-extrabold tracking-[-0.06em] sm:text-5xl">
+        On stage<span class="text-fire">.</span>
+      </h2>
+      <div class="mt-12 grid gap-px overflow-hidden rounded-2xl bg-chalk/15 lg:grid-cols-2">
+        {
+          talks.map((t) => (
+            <a href={t.url} class="group flex flex-col gap-4 bg-ink p-7 transition-colors hover:bg-fire hover:text-ink sm:p-10">
+              <span class="font-mono text-xs text-fire transition-colors group-hover:text-ink">{t.where}</span>
+              <h3 class="text-3xl leading-tight font-extrabold tracking-[-0.05em]">{t.title}</h3>
+              <p class="leading-relaxed text-chalk/65 transition-colors group-hover:text-ink/75">{t.body}</p>
+              <span class="mt-auto pt-4 text-sm font-bold">
+                Slides and notes <span class="inline-block transition group-hover:translate-x-1">→</span>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-chalk/50">
+        <span class="text-chalk/35">Earlier talks</span>
+        {earlierTalks.map((t) => <span>{t}</span>)}
+      </p>
+    </section>
+
+    <!-- Community and life -->
+    <section class="mx-auto grid max-w-6xl gap-16 px-5 pb-28 sm:px-8 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <h2 class="text-3xl font-extrabold tracking-[-0.05em] sm:text-4xl">
+          Giving back<span class="text-fire">.</span>
+        </h2>
+        <p class="mt-5 leading-relaxed text-chalk/65">
+          Stephen has organised three of Belfast’s developer meetups, then handed them on to fresh
+          organisers to keep growing.
+        </p>
+        <ul class="mt-8 space-y-4">
+          {
+            community.map((c) => (
+              <li class="flex items-center gap-4">
+                <Icon name={c.icon} class="size-5 shrink-0 text-fire" />
+                <span class="font-bold">{c.name}</span>
+                <span class="text-sm text-chalk/45">{c.role}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-3xl font-extrabold tracking-[-0.05em] sm:text-4xl">
+          Off the clock<span class="text-fire">.</span>
+        </h2>
+        <p class="mt-5 leading-relaxed text-chalk/65">
+          A keen gardener and a reader of fiction, with a love/hate relationship with golf: mostly hate
+          when he’s playing, mostly love when he’s not. He watches a lot of TV and feels no guilt
+          about it, because good storytelling is good storytelling.
+        </p>
+        <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
+          <a href="https://swm.cc/writing" class="underline decoration-fire decoration-2 underline-offset-4 hover:text-fire">His writing</a>
+          <a href="https://theonlystephen.com" class="underline decoration-fire decoration-2 underline-offset-4 hover:text-fire">Full CV</a>
+          <a href="https://www.linkedin.com/in/theonlystephen" class="underline decoration-fire decoration-2 underline-offset-4 hover:text-fire">LinkedIn</a>
+        </p>
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+
+  <Footer />
+</Layout>

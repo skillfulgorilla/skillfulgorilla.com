@@ -1,0 +1,20 @@
+---
+// Folded-back page corner for the bottom-right of a panel.
+interface Props {
+  class?: string;
+  // The colour of what's under the page, peeking out past the fold.
+  under?: string;
+}
+
+const { class: className, under = 'var(--color-ink)' } = Astro.props;
+---
+
+<div class:list={['pointer-events-none absolute right-0 bottom-0 size-28 sm:size-32', className]} aria-hidden="true">
+  <!-- What's under the page: the next page, in ink -->
+  <div class="absolute inset-0" style={`background: linear-gradient(to bottom right, transparent 50%, ${under} 50%)`}></div>
+  <!-- The flap: back of the paper, darker towards the tip where it lifts off -->
+  <div
+    class="absolute inset-0 rounded-tl-2xl bg-[linear-gradient(to_bottom_right,#c9c0ae_0%,#e9e2d3_28%,#faf6ed_46%,#fffdf8_49.6%,transparent_50%)] drop-shadow-[-6px_-6px_10px_rgba(18,18,17,0.28)]"
+  >
+  </div>
+</div>

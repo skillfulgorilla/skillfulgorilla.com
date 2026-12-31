@@ -1,0 +1,40 @@
+---
+// A flat, angular gorilla head in the style of the mark, neck at 0,-58.
+// Fur, face, brow and mouth vary so every agent is its own character.
+interface Props {
+  fur: string;
+  face: string;
+  brow?: 'flat' | 'raised' | 'focused';
+  mouth?: 'flat' | 'grin' | 'open';
+  crest?: number;
+  lookUp?: boolean;
+}
+
+const { fur, face, brow = 'flat', mouth = 'flat', crest = 6, lookUp = false } = Astro.props;
+const ink = '#121211';
+
+const skull = `M0 ${-126 - crest}L-9 -123C-22 -119 -30 -106 -33 -92L-35 -78Q-35 -60 -20 -58H20Q35 -60 35 -78L33 -92C30 -106 22 -119 9 -123Z`;
+const brows = {
+  flat: 'M-22 -101Q-11 -105 -2 -100M2 -100Q11 -105 22 -101',
+  raised: 'M-22 -105Q-12 -112 -3 -104M3 -104Q12 -112 22 -105',
+  focused: 'M-22 -105L-4 -98M4 -98L22 -105',
+}[brow];
+const eyeY = lookUp ? -96 : -94;
+---
+
+<g>
+  <path d={skull} fill={fur} />
+  <path
+    d="M-25 -99Q-25 -109 -14 -106Q0 -100 14 -106Q25 -109 25 -99V-92Q25 -87 18 -86Q22 -80 22 -72Q22 -60 10 -60H-10Q-22 -60 -22 -72Q-22 -80 -18 -86Q-25 -87 -25 -92Z"
+    fill={face}
+  />
+  <path d={brows} stroke={ink} stroke-width="5" stroke-linecap="round" fill="none" />
+  <circle cx="-10" cy={eyeY} r="3.2" fill={ink} />
+  <circle cx="10" cy={eyeY} r="3.2" fill={ink} />
+  <ellipse cx="-5" cy="-81" rx="3.2" ry="2.2" fill={ink} />
+  <ellipse cx="5" cy="-81" rx="3.2" ry="2.2" fill={ink} />
+  {mouth === 'flat' && <path d="M-10 -70H10" stroke={ink} stroke-width="3" stroke-linecap="round" />}
+  {mouth === 'grin' && <path d="M-12 -73Q0 -63 12 -73" stroke={ink} stroke-width="3" stroke-linecap="round" fill="none" />}
+  {mouth === 'open' && <ellipse cy="-70" rx="5" ry="4" fill={ink} />}
+  <slot />
+</g>

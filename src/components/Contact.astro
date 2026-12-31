@@ -1,0 +1,17 @@
+---
+const email = 'info@skillfulgorilla.com';
+---
+
+<section class="bg-fire text-ink">
+  <div class="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:flex-row lg:items-end lg:justify-between">
+    <h2 class="text-6xl leading-[0.92] font-extrabold tracking-[-0.075em] sm:text-8xl">
+      Let’s build<br />something<span class="text-chalk">.</span>
+    </h2>
+    <a
+      href={`mailto:${email}`}
+      class="self-start rounded-full bg-ink px-7 py-4 text-lg font-bold text-chalk transition hover:bg-chalk hover:text-ink lg:self-auto"
+    >
+      {email}
+    </a>
+  </div>
+</section>

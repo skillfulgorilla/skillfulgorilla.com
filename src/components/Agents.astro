@@ -1,0 +1,302 @@
+---
+// The "source" behind the hero: five gorilla agents, each its own character, working the
+// loop and passing the work (a small gorilla mark) from Innovate round to Evolve and back.
+// Pure SVG + SMIL; paused until the page is turned.
+import GorillaHead from './GorillaHead.astro';
+
+const half =
+  'M100 0C65 0 42 35 15 80Q-4 112 14 126C-9 149 -1 179 23 201L52 226Q64 236 82 236H100V213H82C50 213 27 171 58 136Q57 129 61 122C15 116 22 58 62 60C76 60 84 71 100 71Z M40 92C50 74 76 96 100 96V120Q88 104 70 112L79 101L75 100Q59 116 54 95Z M94 138C95 121 73 118 71 132Q70 144 94 138Z M100 166Q80 166 60 171Q54 173 58 177Q76 180 100 180Z';
+// Two layouts: a wide loop for desktop and a tall one for phones. A small script swaps them.
+const layouts = {
+  wide: {
+    viewBox: '0 -40 1000 610',
+    track: 'M180 150H820A60 60 0 0 1 880 210V390A60 60 0 0 1 820 450H180A60 60 0 0 1 120 390V210A60 60 0 0 1 180 150Z',
+    stations: { innovate: [300, 150], build: [700, 150], ship: [880, 320], learn: [700, 450], evolve: [300, 450] },
+    caption: [500, 292],
+  },
+  tall: {
+    viewBox: '0 20 500 960',
+    track: 'M150 200H350A50 50 0 0 1 400 250V770A50 50 0 0 1 350 820H150A50 50 0 0 1 100 770V250A50 50 0 0 1 150 200Z',
+    stations: { innovate: [175, 200], build: [320, 200], ship: [400, 470], learn: [300, 820], evolve: [100, 560] },
+    caption: [255, 650],
+  },
+};
+const { track, stations, caption } = layouts.wide;
+const at = ([x, y]: number[]) => `translate(${x} ${y})`;
+
+const fire = '#ff4917';
+const ember = '#c23a10';
+const chalk = '#faf6ed';
+const sand = '#cfc6b6';
+const gold = '#ffc24a';
+const coral = '#ff8a5c';
+
+// Broad-shouldered gorilla build, feet at 0,0.
+const torso = 'M-34 -58Q-38 -32 -24 -14H24Q38 -32 34 -58Z';
+const arm = { 'stroke-width': 12, 'stroke-linecap': 'round', fill: 'none' } as const;
+---
+
+<svg
+  data-agents
+  viewBox={layouts.wide.viewBox}
+  data-layouts={JSON.stringify(layouts)}
+  class="size-full"
+  role="img"
+  aria-label="Five gorilla agents working the innovate, build, ship, learn, evolve loop"
+>
+  <defs>
+    <symbol id="sg-face" viewBox="0 0 200 236">
+      <g fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1">
+        <path d={half} />
+        <path d={half} transform="translate(200 0) scale(-1 1)" />
+      </g>
+    </symbol>
+    <path id="agents-track" d={track} />
+  </defs>
+
+  <!-- The loop, with work marching round it -->
+  <path data-track d={track} fill="none" stroke={chalk} stroke-opacity="0.12" stroke-width="2" />
+  <path data-track d={track} fill="none" stroke={fire} stroke-opacity="0.5" stroke-width="2" stroke-dasharray="3 14">
+    <animate attributeName="stroke-dashoffset" from="0" to="-34" dur="1s" repeatCount="indefinite" />
+  </path>
+
+  <!-- The work itself, a small gorilla mark, travelling the loop with a short trail -->
+  {
+    [0.5, 0.25].map((lag, i) => (
+      <circle r={5 - i * 1.5} fill={fire} opacity={0.2 + i * 0.15}>
+        <animateMotion dur="12s" begin={`-${12 - lag}s`} repeatCount="indefinite">
+          <mpath href="#agents-track" />
+        </animateMotion>
+      </circle>
+    ))
+  }
+  <g>
+    <circle r="16" fill={fire} opacity="0.2">
+      <animate attributeName="r" values="12;19;12" dur="1.4s" repeatCount="indefinite" />
+    </circle>
+    <use href="#sg-face" x="-11" y="-13" width="22" height="26" style={`color:${fire}`} />
+    <animateMotion dur="12s" repeatCount="indefinite">
+      <mpath href="#agents-track" />
+    </animateMotion>
+  </g>
+
+  <!-- Innovate: curious, eyes up at the idea. Head tilts while it thinks. -->
+  <g data-station="innovate" transform={at(stations.innovate)}>
+    <rect x="-20" y="-16" width="14" height="18" rx="5" fill={fire} />
+    <rect x="6" y="-16" width="14" height="18" rx="5" fill={fire} />
+    <path d={torso} fill={fire} />
+    <path d="M-32 -52Q-46 -36 -40 -20" stroke={fire} {...arm} />
+    <circle cx="-40" cy="-20" r="6.5" fill={chalk} />
+    <path d="M32 -52Q50 -78 46 -112" stroke={fire} {...arm} />
+    <circle cx="46" cy="-112" r="6.5" fill={chalk} />
+    <g transform="translate(48 -138)">
+      <circle r="22" fill={gold} opacity="0">
+        <animate attributeName="opacity" values="0;0.4;0" dur="2.4s" repeatCount="indefinite" />
+      </circle>
+      <circle r="11" fill={chalk}>
+        <animate attributeName="fill" values={`${chalk};${gold};${chalk}`} dur="2.4s" repeatCount="indefinite" />
+      </circle>
+      <rect x="-5" y="9" width="10" height="7" rx="2" fill={sand} />
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-6 0 -58;6 0 -58;-6 0 -58" dur="3.2s" repeatCount="indefinite" />
+      <GorillaHead fur={fire} face={chalk} brow="raised" mouth="open" lookUp crest={10} />
+    </g>
+    <text y="36" text-anchor="middle" class="label">innovate</text>
+  </g>
+
+  <!-- Build: focused, hard hat. Bounces with every hammer blow. -->
+  <g data-station="build" transform={at(stations.build)}>
+    <g transform="translate(64 0)">
+      <rect x="0" y="-18" width="18" height="18" rx="3" fill={chalk} />
+      <rect x="20" y="-18" width="18" height="18" rx="3" fill={fire} />
+      <rect x="10" y="-38" width="18" height="18" rx="3" fill={chalk}>
+        <animate attributeName="y" values="-60;-38;-38" keyTimes="0;0.4;1" dur="1.6s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.3;1" dur="1.6s" repeatCount="indefinite" />
+      </rect>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 4;0 0" keyTimes="0;0.35;1" dur="0.8s" repeatCount="indefinite" />
+      <rect x="-20" y="-16" width="14" height="18" rx="5" fill={gold} />
+      <rect x="6" y="-16" width="14" height="18" rx="5" fill={gold} />
+      <path d={torso} fill={gold} />
+      <path d="M-32 -52Q-46 -36 -40 -20" stroke={gold} {...arm} />
+      <circle cx="-40" cy="-20" r="6.5" fill={chalk} />
+      <GorillaHead fur={gold} face={chalk} brow="focused" mouth="flat" crest={0}>
+        <path d="M-30 -108Q-30 -136 0 -138Q30 -136 30 -108Z" fill={fire} />
+        <rect x="-36" y="-112" width="72" height="8" rx="4" fill={fire} />
+        <rect x="-4" y="-136" width="8" height="24" rx="3" fill={ember} />
+      </GorillaHead>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-70 32 -50;8 32 -50;-70 32 -50" keyTimes="0;0.35;1" dur="0.8s" repeatCount="indefinite" />
+        <path d="M32 -50Q52 -48 62 -36" stroke={gold} {...arm} />
+        <rect x="60" y="-52" width="5" height="30" rx="2" fill={sand} transform="rotate(-30 62 -36)" />
+        <rect x="50" y="-58" width="26" height="12" rx="3" fill={chalk} transform="rotate(-30 62 -36)" />
+        <circle cx="62" cy="-36" r="6.5" fill={chalk} />
+      </g>
+    </g>
+    <g transform="translate(86 -40)" fill={gold}>
+      <circle cx="-6" cy="-6" r="2.5"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.3;0.38;0.6" dur="0.8s" repeatCount="indefinite" /></circle>
+      <circle cx="8" cy="-10" r="2"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.32;0.4;0.65" dur="0.8s" repeatCount="indefinite" /></circle>
+      <circle cx="12" cy="2" r="2"><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.3;0.38;0.55" dur="0.8s" repeatCount="indefinite" /></circle>
+    </g>
+    <text y="36" text-anchor="middle" class="label">build</text>
+  </g>
+
+  <!-- Ship: the silverback in flying goggles. Hops as each launch goes. -->
+  <g data-station="ship" transform={at(stations.ship)}>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="-66 -20;-66 -20;-66 -230" keyTimes="0;0.25;1" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.5 0 1 1" />
+      <animate attributeName="opacity" values="1;1;0" keyTimes="0;0.75;1" dur="2.6s" repeatCount="indefinite" />
+      <path d="M0 -34C8 -24 9 -10 7 0H-7C-9 -10 -8 -24 0 -34Z" fill={chalk} />
+      <circle cy="-16" r="3" fill={fire} />
+      <path d="M-7 -6L-13 4H-6ZM7 -6L13 4H6Z" fill={fire} />
+      <path d="M-4 2Q0 18 4 2Z" fill={gold}>
+        <animate attributeName="d" values="M-4 2Q0 12 4 2Z;M-4 2Q0 22 4 2Z;M-4 2Q0 12 4 2Z" dur="0.2s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -18;0 0;0 0" keyTimes="0;0.2;0.3;0.42;1" dur="2.6s" repeatCount="indefinite" />
+      <rect x="-20" y="-16" width="14" height="18" rx="5" fill={chalk} />
+      <rect x="6" y="-16" width="14" height="18" rx="5" fill={chalk} />
+      <path d={torso} fill={chalk} />
+      <path d="M-32 -52Q-48 -66 -48 -88" stroke={chalk} {...arm} />
+      <circle cx="-48" cy="-88" r="6.5" fill={sand} />
+      <path d="M32 -52Q48 -66 48 -88" stroke={chalk} {...arm} />
+      <circle cx="48" cy="-88" r="6.5" fill={sand} />
+      <GorillaHead fur={chalk} face={sand} brow="flat" mouth="grin" crest={4}>
+        <path d="M-34 -110H34" stroke={ember} stroke-width="3" />
+        <circle cx="-11" cy="-110" r="8" fill={fire} stroke={ember} stroke-width="3" />
+        <circle cx="11" cy="-110" r="8" fill={fire} stroke={ember} stroke-width="3" />
+        <circle cx="-13" cy="-112" r="2.5" fill={chalk} opacity="0.8" />
+        <circle cx="9" cy="-112" r="2.5" fill={chalk} opacity="0.8" />
+      </GorillaHead>
+    </g>
+    <text y="36" text-anchor="middle" class="label">ship</text>
+  </g>
+
+  <!-- Learn: glasses on, reading the numbers. Nods along as the bars move. -->
+  <g data-station="learn" transform={at(stations.learn)}>
+    <g transform="translate(-110 -112)">
+      <rect width="58" height="44" rx="5" fill={chalk} />
+      <g fill={fire}>
+        <rect x="8" width="9" rx="1.5" y="22" height="14"><animate attributeName="height" values="6;14;6" dur="3s" repeatCount="indefinite" /><animate attributeName="y" values="30;22;30" dur="3s" repeatCount="indefinite" /></rect>
+        <rect x="24" width="9" rx="1.5" y="16" height="20"><animate attributeName="height" values="10;20;10" dur="3s" begin="0.3s" repeatCount="indefinite" /><animate attributeName="y" values="26;16;26" dur="3s" begin="0.3s" repeatCount="indefinite" /></rect>
+        <rect x="40" width="9" rx="1.5" y="8" height="28"><animate attributeName="height" values="14;28;14" dur="3s" begin="0.6s" repeatCount="indefinite" /><animate attributeName="y" values="22;8;22" dur="3s" begin="0.6s" repeatCount="indefinite" /></rect>
+      </g>
+    </g>
+    <rect x="-20" y="-16" width="14" height="18" rx="5" fill={sand} />
+    <rect x="6" y="-16" width="14" height="18" rx="5" fill={sand} />
+    <path d={torso} fill={sand} />
+    <path d="M-32 -52Q-46 -62 -54 -72" stroke={sand} {...arm} />
+    <circle cx="-54" cy="-72" r="6.5" fill={chalk} />
+    <path d="M32 -52Q44 -36 38 -20" stroke={sand} {...arm} />
+    <circle cx="38" cy="-20" r="6.5" fill={chalk} />
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 0 -58;-8 0 -58;0 0 -58;-8 0 -58;0 0 -58" keyTimes="0;0.15;0.3;0.45;1" dur="3s" repeatCount="indefinite" />
+      <GorillaHead fur={sand} face={chalk} brow="flat" mouth="flat" crest={2}>
+        <g fill="none" stroke={fire} stroke-width="2.5">
+          <circle cx="-10" cy="-94" r="7.5" />
+          <circle cx="10" cy="-94" r="7.5" />
+          <path d="M-2.5 -95H2.5M-17.5 -96L-27 -99M17.5 -96L27 -99" />
+        </g>
+      </GorillaHead>
+    </g>
+    <text y="36" text-anchor="middle" class="label">learn</text>
+  </g>
+
+  <!-- Evolve: grinning, beating its chest as it levels up. -->
+  <g data-station="evolve" transform={at(stations.evolve)}>
+    <rect x="-20" y="-16" width="14" height="18" rx="5" fill={coral} />
+    <rect x="6" y="-16" width="14" height="18" rx="5" fill={coral} />
+    <path d={torso} fill={coral} />
+    <ellipse cy="-38" rx="17" ry="13" fill={chalk} opacity="0.3" />
+    {
+      [
+        { side: -1, begin: '0s' },
+        { side: 1, begin: '0.3s' },
+      ].map(({ side, begin }) => {
+        const down = `M${side * 32} -52Q${side * 46} -36 ${side * 40} -20`;
+        const beat = `M${side * 32} -52Q${side * 34} -36 ${side * 10} -40`;
+        return (
+          <g>
+            <path d={down} stroke={coral} {...arm}>
+              <animate attributeName="d" values={`${down};${beat};${down};${down}`} keyTimes="0;0.25;0.5;1" dur="0.6s" begin={begin} repeatCount="indefinite" />
+            </path>
+            <circle cx={side * 40} cy="-20" r="6.5" fill={chalk}>
+              <animate attributeName="cx" values={`${side * 40};${side * 10};${side * 40};${side * 40}`} keyTimes="0;0.25;0.5;1" dur="0.6s" begin={begin} repeatCount="indefinite" />
+              <animate attributeName="cy" values="-20;-40;-20;-20" keyTimes="0;0.25;0.5;1" dur="0.6s" begin={begin} repeatCount="indefinite" />
+            </circle>
+          </g>
+        );
+      })
+    }
+    <GorillaHead fur={coral} face={chalk} brow="focused" mouth="grin" crest={8} />
+    <g fill="none" stroke={fire} stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M52 -60L62 -70L72 -60">
+        <animateTransform attributeName="transform" type="translate" values="0 10;0 -30" dur="2s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+      </path>
+      <path d="M52 -60L62 -70L72 -60">
+        <animateTransform attributeName="transform" type="translate" values="0 10;0 -30" dur="2s" begin="1s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0;1;0" dur="2s" begin="1s" repeatCount="indefinite" />
+      </path>
+    </g>
+    <text x="-66" y="-100" text-anchor="middle" class="plus" fill={chalk}>
+      +1
+      <animateTransform attributeName="transform" type="translate" values="0 10;0 -24" dur="2s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+    </text>
+    <text y="36" text-anchor="middle" class="label">evolve</text>
+  </g>
+
+  <!-- Centre caption -->
+  <g data-caption transform={at(caption)}>
+    <text text-anchor="middle" class="title" fill={chalk}>The agents</text>
+    <text y="28" text-anchor="middle" class="label">innovate · build · ship · learn · evolve</text>
+  </g>
+</svg>
+
+<style>
+  .label {
+    fill: rgb(250 246 237 / 0.55);
+    font: 13px Menlo, ui-monospace, monospace;
+    letter-spacing: 0.04em;
+  }
+  .plus {
+    font: 800 18px var(--font-manrope), Arial, sans-serif;
+  }
+  .title {
+    font: 800 34px var(--font-manrope), Arial, sans-serif;
+    letter-spacing: -0.05em;
+  }
+  /* The tall phone layout is drawn smaller, so its labels need a bump to stay legible. */
+  @media (max-width: 639px) {
+    .label {
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Nothing moves until the page is turned, or at all for reduced-motion visitors.
+  for (const svg of document.querySelectorAll<SVGSVGElement>('svg[data-agents]')) {
+    svg.pauseAnimations();
+
+    // Phones get the tall loop so the agents stay a readable size.
+    const layouts = JSON.parse(svg.dataset.layouts!);
+    const narrow = matchMedia('(max-width: 639px)');
+    const apply = () => {
+      const l = layouts[narrow.matches ? 'tall' : 'wide'];
+      const at = ([x, y]: number[]) => `translate(${x} ${y})`;
+      svg.setAttribute('viewBox', l.viewBox);
+      svg.querySelectorAll('#agents-track, [data-track]').forEach((p) => p.setAttribute('d', l.track));
+      for (const [name, pos] of Object.entries(l.stations)) {
+        svg.querySelector(`[data-station="${name}"]`)!.setAttribute('transform', at(pos as number[]));
+      }
+      svg.querySelector('[data-caption]')!.setAttribute('transform', at(l.caption));
+    };
+    apply();
+    narrow.addEventListener('change', apply);
+  }
+</script>

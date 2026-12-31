@@ -1,0 +1,88 @@
+---
+// The hero card: the slotted poster beside the orange mark tile. Clicking the folded corner
+// peels the whole card back to reveal the "source" panel behind it; a button turns it back.
+import Mark from './Mark.astro';
+import PageCurl from './PageCurl.astro';
+import Agents from './Agents.astro';
+---
+
+<div data-turn class="relative overflow-hidden">
+  <!-- Behind the page: the source, where the agents work -->
+  <div
+    data-back
+    class="absolute inset-0 grid place-items-center bg-ink bg-[linear-gradient(rgb(250_246_237/0.06)_1px,transparent_1px),linear-gradient(90deg,rgb(250_246_237/0.06)_1px,transparent_1px)] bg-size-[32px_32px] text-chalk"
+  >
+    <div class="absolute inset-0 grid place-items-center p-4 sm:p-8">
+      <Agents />
+    </div>
+    <p class="absolute top-5 left-5 z-10 font-mono text-xs text-chalk/50">SG / source</p>
+    <button
+      type="button"
+      data-turn-back
+      class="invisible absolute right-5 bottom-5 z-10 rounded-full bg-chalk px-4 py-2 text-sm font-bold text-ink opacity-0 transition duration-500 hover:bg-fire data-shown:visible data-shown:opacity-100"
+    >
+      Fold it back
+    </button>
+  </div>
+
+  <!-- The page. It stays in flow, so it sets the card's size even once turned away. -->
+  <div data-front class="relative grid lg:grid-cols-[56%_44%]">
+    <slot />
+    <div class="grid aspect-square place-items-center bg-fire text-ink lg:aspect-auto">
+      <Mark class="w-[46%] animate-up [animation-delay:180ms]" label="SkillfulGorilla" />
+    </div>
+    <button
+      type="button"
+      data-turn-open
+      aria-label="Turn the page"
+      class="group absolute right-0 bottom-0 size-28 cursor-pointer sm:size-32"
+    >
+      <PageCurl
+        class="transition-[scale] duration-300 [transform-origin:bottom_right] group-hover:scale-110"
+      />
+    </button>
+  </div>
+
+  <!-- The turned part of the page, reflected across the fold -->
+  <div
+    data-flap-wrap
+    class="pointer-events-none absolute inset-0 hidden origin-top-left drop-shadow-[-10px_-10px_18px_rgba(18,18,17,0.35)]"
+  >
+    <div data-flap class="absolute inset-0"></div>
+  </div>
+</div>
+
+<script>
+  import { pageTurn, hopCorner, reduceMotion } from '../lib/pageTurn';
+
+  const root = document.querySelector<HTMLElement>('[data-turn]')!;
+  const back = root.querySelector<HTMLElement>('[data-back]')!;
+  const curl = root.querySelector<HTMLElement>('[data-turn-open]')!;
+  const foldBack = back.querySelector<HTMLElement>('[data-turn-back]')!;
+  const agents = back.querySelector<SVGSVGElement>('svg[data-agents]');
+
+  const page = pageTurn({
+    root,
+    front: root.querySelector<HTMLElement>('[data-front]')!,
+    wrap: root.querySelector<HTMLElement>('[data-flap-wrap]')!,
+    flap: root.querySelector<HTMLElement>('[data-flap]')!,
+    curl,
+  });
+  hopCorner(curl);
+
+  curl.addEventListener('click', () => {
+    if (!reduceMotion()) agents?.unpauseAnimations();
+    page.open(() => {
+      foldBack.toggleAttribute('data-shown', true);
+      foldBack.focus();
+    });
+  });
+
+  foldBack.addEventListener('click', () => {
+    foldBack.toggleAttribute('data-shown', false);
+    page.close(() => {
+      agents?.pauseAnimations();
+      curl.focus();
+    });
+  });
+</script>

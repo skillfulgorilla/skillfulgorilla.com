@@ -1,0 +1,172 @@
+---
+// Client list beside a dotted map whose camera flies from city to city on a loop.
+// Client icons are HTML markers kept at a constant size while the map zooms beneath them.
+import { viewBox, dots, pin } from '../lib/worldMap';
+
+interface Client {
+  name: string;
+  place: string;
+  lat: number;
+  lng: number;
+  url: string;
+  zoom: number;
+  icon: { src?: string; letter?: string; pad?: boolean };
+  // Hang the marker below its point, for a city that sits just south of another.
+  below?: boolean;
+}
+
+const { clients } = Astro.props as { clients: Client[] };
+const pins = clients.map((c) => ({ ...c, ...pin(c.lat, c.lng) }));
+const [, , width, height] = viewBox.split(' ').map(Number);
+---
+
+<div data-client-map class="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  <ol class="divide-y divide-chalk/10 border-y border-chalk/10">
+    {
+      pins.map((c, i) => (
+        <li>
+          <a
+            href={c.url}
+            target="_blank"
+            rel="noopener"
+            data-client={i}
+            class="group flex items-baseline gap-5 py-5 text-chalk/35 transition-colors duration-500 hover:text-chalk data-active:text-chalk"
+          >
+            <span class="font-mono text-xs transition-colors group-data-active:text-fire">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="flex-1 text-2xl leading-tight font-extrabold tracking-[-0.055em] sm:text-3xl">
+              {c.name}
+            </span>
+            <span class="text-sm whitespace-nowrap">{c.place}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div
+    class="relative overflow-hidden rounded-3xl bg-chalk/[0.03]"
+    style={`aspect-ratio:${width}/${height}`}
+  >
+    <svg viewBox={viewBox} class="absolute inset-0 size-full" aria-hidden="true">
+      <g data-camera fill="currentColor" class="text-chalk/20" set:html={dots} />
+    </svg>
+
+    {
+      pins.map((c, i) => (
+        <div
+          data-marker={i}
+          class:list={[
+            'group absolute top-0 left-0 flex items-center transition-[opacity,scale] duration-500 data-active:z-10 data-active:scale-125 [&:not([data-active])]:opacity-60',
+            c.below ? 'origin-top flex-col-reverse' : 'origin-bottom flex-col',
+          ]}
+          style={`translate: -50% ${c.below ? '0' : '-100%'}`}
+          aria-hidden="true"
+        >
+          <span
+            class:list={[
+              'grid size-9 place-items-center overflow-hidden rounded-xl bg-chalk shadow-[0_6px_20px_rgba(0,0,0,0.45)] ring-2 ring-transparent transition group-data-active:ring-fire',
+              c.icon.pad && 'p-1',
+            ]}
+          >
+            {c.icon.src ? (
+              <img src={c.icon.src} alt="" class="size-full object-contain" />
+            ) : (
+              <span class="text-xl font-extrabold tracking-[-0.06em] text-ink">{c.icon.letter}</span>
+            )}
+          </span>
+          <span class="h-3 w-0.5 bg-chalk/70 group-data-active:bg-fire"></span>
+          <span class="size-1.5 rounded-full bg-chalk/70 group-data-active:bg-fire"></span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script define:vars={{ pins: pins.map(({ x, y, zoom }) => ({ x, y, zoom })), width, height }}>
+  const root = document.querySelector('[data-client-map]');
+  const camera = root.querySelector('[data-camera]');
+  const rows = [...root.querySelectorAll('[data-client]')];
+  const markers = [...root.querySelectorAll('[data-marker]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Camera: the map point at the centre of the frame, and the zoom.
+  let cam = { x: width / 2, y: height / 2, s: 1 };
+
+  const draw = () => {
+    camera.style.transform = `translate(${width / 2}px, ${height / 2}px) scale(${cam.s}) translate(${-cam.x}px, ${-cam.y}px)`;
+    pins.forEach((p, i) => {
+      markers[i].style.left = `${((width / 2 + cam.s * (p.x - cam.x)) / width) * 100}%`;
+      markers[i].style.top = `${((height / 2 + cam.s * (p.y - cam.y)) / height) * 100}%`;
+    });
+  };
+  draw();
+
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const bez = (a, b, c, t) => (1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c;
+
+  let current = -1;
+  let frame;
+  let timer;
+
+  const fly = (i) => {
+    if (i === current) return;
+    current = i;
+    const from = { ...cam };
+    const p = pins[i];
+    const to = { x: p.x, y: p.y, s: p.zoom };
+    // Pull back between far-apart cities so the move reads as travel.
+    const far = Math.hypot(to.x - from.x, to.y - from.y) > width / 4;
+    const mid = {
+      x: (from.x + to.x) / 2,
+      y: (from.y + to.y) / 2,
+      s: far ? 1.1 : Math.min(from.s, to.s) * 0.85,
+    };
+    const duration = reduce ? 0 : 1800;
+    const start = performance.now();
+    cancelAnimationFrame(frame);
+    const step = () => {
+      const now = performance.now();
+      // Clamp so the easing curve can't overshoot outside the flight.
+      const t = duration ? ease(Math.min(Math.max((now - start) / duration, 0), 1)) : 1;
+      cam = {
+        x: bez(from.x, mid.x, to.x, t),
+        y: bez(from.y, mid.y, to.y, t),
+        s: bez(from.s, mid.s, to.s, t),
+      };
+      draw();
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    rows.forEach((r, n) => r.toggleAttribute('data-active', n === i));
+    markers.forEach((m, n) => m.toggleAttribute('data-active', n === i));
+  };
+
+  const loop = () => {
+    clearInterval(timer);
+    if (reduce) return;
+    timer = setInterval(() => fly((current + 1) % pins.length), 3800);
+  };
+
+  rows.forEach((r, i) => {
+    const pick = () => {
+      clearInterval(timer);
+      fly(i);
+    };
+    r.addEventListener('mouseenter', pick);
+    r.addEventListener('focus', pick);
+  });
+  root.addEventListener('mouseleave', loop);
+
+  // Start once the map scrolls into view, so the first flight is seen.
+  new IntersectionObserver(
+    ([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      setTimeout(() => fly(0), 300);
+      loop();
+    },
+    { threshold: 0.4 },
+  ).observe(root);
+</script>

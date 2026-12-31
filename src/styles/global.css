@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Brand tokens from the SkillfulGorilla visual identity, Edition 01. */
+@theme {
+  --color-fire: #ff4917;
+  --color-ink: #121211;
+  --color-chalk: #faf6ed;
+
+  --font-sans: var(--font-manrope), Arial, sans-serif;
+  --font-hand: var(--font-pen), cursive;
+
+  --animate-up: up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Travels a dash along a path drawn with pathLength="100". */
+@keyframes loop {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-chalk);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  ::selection {
+    background: var(--color-fire);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fire);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
